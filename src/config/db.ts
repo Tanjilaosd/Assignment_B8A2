@@ -1,8 +1,7 @@
 
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import { Pool, type PoolClient } from "pg";
 import { config } from "./env";
+import { logger } from "../utils/logger";
 
 
 // 1. Create Database Connection Pool
@@ -43,7 +42,6 @@ export const connectDb = async (): Promise<void> => {
         client.release();
     }
 
-    await ensureSchema();
     logger.info("PostgreSQL connection established", { database: pool.options.database });
 };
 
@@ -51,10 +49,4 @@ export const connectDb = async (): Promise<void> => {
 export const disconnectDb = async (): Promise<void> => {
     await pool.end();
     logger.info("PostgreSQL pool closed");
-};
-
-// 4. Close Database Connection
-export const disconnectDb = async (): Promise<void> => {
-  await pool.end();
-  console.log("Database disconnected");
 };

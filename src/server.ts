@@ -1,7 +1,7 @@
 import { createServer, type Server } from "node:http";
 import { app } from "./app.js";
 import { connectDb, disconnectDb } from "./config/db.js";
-import { env } from "./config/env.js";
+import { config } from "./config/env.js";
 import { logger } from "./utils/logger.js";
 
 /** How long in-flight requests get to finish before the process exits. */
@@ -19,16 +19,16 @@ const start = async (): Promise<void> => {
 
     await new Promise<void>((resolve, reject) => {
         server?.once("error", reject);
-        server?.listen(env.PORT, () => {
+        server?.listen(config.PORT, () => {
             server?.off("error", reject);
             resolve();
         });
     });
 
     logger.info("EventHive API is listening", {
-        port: env.PORT,
-        environment: env.NODE_ENV,
-        base_url: `http://localhost:${env.PORT}/api/v1`,
+        port: config.PORT,
+        environment: config.NODE_ENV,
+        base_url: `http://localhost:${config.PORT}/api/v1`,
     });
 };
 
@@ -74,10 +74,6 @@ process.on("uncaughtException", (error: unknown) => {
 try {
     await start();
 } catch (error) {
-    if (error instanceof EnvironmentValidationError) {
-        logger.error("Invalid configuration", { issues: error.issues });
-    } else {
-        logger.error("Failed to start the server", { error });
-    }
+    logger.error("Failed to start the server", { error });
     process.exit(1);
 }
