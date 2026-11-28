@@ -1,8 +1,9 @@
 import type { NextFunction, Request, Response } from "express";
 import jwt from "jsonwebtoken";
-import { env } from "../config/env.js";
-import type { AuthUser, UserRole } from "../modules/auth/auth.types.js";
+
 import { ForbiddenError, UnauthorizedError } from "../utils/AppError.js";
+import type { AuthUser, UserRole } from "../modules/auth/auth.types.js";
+import { config } from "../config/env.js";
 
 // ১. হেডার থেকে টোকেন বের করা
 function getToken(header: string | undefined): string {
@@ -25,7 +26,7 @@ function verifyToken(token: string): AuthUser {
     let payload: unknown;
 
     try {
-        payload = jwt.verify(token, env.JWT_SECRET);
+        payload = jwt.verify(token, config.JWT_SECRET);
     } catch (error) {
         if (error instanceof jwt.TokenExpiredError) {
             throw new UnauthorizedError("Authentication token has expired");
