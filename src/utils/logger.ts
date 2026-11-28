@@ -24,4 +24,4 @@ export const logger = {
     info: (message: string, meta?: unknown): void => write("info", message, meta),
     warn: (message: string, meta?: unknown): void => write("warn", message, meta),
     error: (message: string, meta?: unknown): void => write("error", message, meta),
-};
+}; 
