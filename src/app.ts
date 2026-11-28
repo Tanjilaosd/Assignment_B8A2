@@ -1,5 +1,6 @@
 import cors from "cors";
 import express, { type Express } from "express";
+import globalErrorHandler from "./middleware/globalErrorHandler";
 
 /** Base path for the versioned API. */
 const API_PREFIX = "/api/v1";
@@ -22,8 +23,7 @@ export const createApp = (): Express => {
     // app.use(`${API_PREFIX}/events`, eventRoutes);
     // app.use(`${API_PREFIX}/bookings`, bookingRoutes);
 
-    // app.use(notFoundHandler);
-    // app.use(errorHandler);
+   app.use(globalErrorHandler)
 
     return app;
 };

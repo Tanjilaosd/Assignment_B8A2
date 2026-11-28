@@ -1,7 +1,7 @@
 import { createServer, type Server } from "node:http";
 import { app } from "./app.js";
 import { connectDb, disconnectDb } from "./config/db.js";
-import { env, EnvironmentValidationError } from "./config/env.js";
+import { env } from "./config/env.js";
 import { logger } from "./utils/logger.js";
 
 /** How long in-flight requests get to finish before the process exits. */
