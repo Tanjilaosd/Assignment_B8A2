@@ -1,19 +1,12 @@
-/**
- * Central application error type.
- *
- * Every *expected* failure (validation, auth, business rules) is thrown as an
- * `AppError` and rendered by the error middleware using the assignment's error
- * envelope. Anything else is treated as a bug, logged with its stack, and
- * reported to the client as a generic 500 so internals never leak.
- */
 
-/** A single field-level validation failure. */
+
+
 export interface FieldError {
     readonly field: string;
     readonly message: string;
 }
 
-/** Constructor options accepted by every error subclass. */
+
 export interface AppErrorOptions {
     /** Optional field-level detail, rendered as `errors[]`. */
     readonly errors?: readonly FieldError[];
@@ -21,7 +14,7 @@ export interface AppErrorOptions {
     readonly cause?: unknown;
 }
 
-/** Base class for all expected application errors. */
+
 export class AppError extends Error {
     public readonly statusCode: number;
     public readonly errors?: readonly FieldError[] | undefined;
@@ -35,14 +28,14 @@ export class AppError extends Error {
     }
 }
 
-/** 400 — malformed or semantically invalid request. */
+
 export class BadRequestError extends AppError {
     public constructor(message = "Bad request", options: AppErrorOptions = {}) {
         super(message, 400, options);
     }
 }
 
-/** 400 — payload failed schema validation. Carries field-level detail. */
+
 export class ValidationError extends BadRequestError {
     public constructor(errors: readonly FieldError[], message = "Validation Error") {
         super(message, { errors });
