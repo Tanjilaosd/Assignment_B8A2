@@ -1,0 +1,28 @@
+{
+  "name": "Assignment_B8A2",
+  "version": "1.0.0",
+   "description": "EventHive — Event & Ticket Booking Platform API (Node.js, Express 5, TypeScript, PostgreSQL)",
+  "main": "index.js",
+   "scripts": {
+    "dev": "node --env-file-if-exists=.env --watch --import tsx src/server.ts",
+    "build": "tsc --project tsconfig.json && node scripts/copy-assets.mjs",
+    "start": "node --env-file-if-exists=.env dist/src/server.js",
+    "db:init": "node --env-file-if-exists=.env --import tsx scripts/db-init.ts",
+    "typecheck": "tsc --noEmit --project tsconfig.json"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  
+  
+  "type": "module",
+  "devDependencies": {
+    "@types/bcrypt": "^6.0.0",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}
