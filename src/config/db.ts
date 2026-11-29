@@ -1,7 +1,12 @@
 
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { Pool, type PoolClient } from "pg";
 import { config } from "./env";
 import { logger } from "../utils/logger";
+
+/** Canonical, idempotent schema file, re-applied on every boot. */
+const SCHEMA_PATH = path.join(process.cwd(), "sql", "001_init.sql");
 
 
 // 1. Create Database Connection Pool
@@ -34,6 +39,15 @@ export const withTransaction = async <T>(
   }
 };
 
+/**
+ * Applies `sql/001_init.sql`. The file is idempotent, so this is safe to run
+ * on every boot and also backs `npm run db:init`.
+ */
+export const ensureSchema = async (): Promise<void> => {
+    const sql = await readFile(SCHEMA_PATH, "utf8");
+    await pool.query(sql);
+};
+
 export const connectDb = async (): Promise<void> => {
     const client = await pool.connect();
     try {
@@ -42,6 +56,7 @@ export const connectDb = async (): Promise<void> => {
         client.release();
     }
 
+    await ensureSchema();
     logger.info("PostgreSQL connection established", { database: pool.options.database });
 };
 
