@@ -17,6 +17,9 @@ export const pool = new Pool({
   connectionTimeoutMillis: 5000,
 });
 
+
+export type Queryable = Pick<Pool, "query">;
+
 // 2. Database Transaction
 export const withTransaction = async <T>(
   callback: (client: PoolClient) => Promise<T>,
@@ -39,10 +42,7 @@ export const withTransaction = async <T>(
   }
 };
 
-/**
- * Applies `sql/001_init.sql`. The file is idempotent, so this is safe to run
- * on every boot and also backs `npm run db:init`.
- */
+
 export const ensureSchema = async (): Promise<void> => {
     const sql = await readFile(SCHEMA_PATH, "utf8");
     await pool.query(sql);
