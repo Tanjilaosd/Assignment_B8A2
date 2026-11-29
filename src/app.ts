@@ -17,7 +17,7 @@ export const createApp = (): Express => {
     app.use(express.json({ limit: "1mb" }));
 
     app.use(`${API_PREFIX}/auth`, authRoutes);
-    // app.use(`${API_PREFIX}/events`, eventRoutes);
+    app.use(`${API_PREFIX}/events`, eventRoutes);
     // app.use(`${API_PREFIX}/bookings`, bookingRoutes);
 
     app.use((_req, res) => {
