@@ -3,6 +3,7 @@ import express, { type Express } from "express";
 
 import globalErrorHandler from "./middleware/globalErrorHandler.js";
 import { authRoutes } from "./modules/auth/auth.routes.js";
+import { eventRoutes } from "./modules/event/event.routes.js";
 
 
 const API_PREFIX = "/api/v1";
