@@ -1,12 +1,4 @@
--- ─────────────────────────────────────────────────────────────────────────────
--- EventHive schema — PostgreSQL 14+
---
--- The file is idempotent: it is executed on every boot (and by `npm run db:init`)
--- so a fresh database is always ready. Integrity rules live in the database as
--- well as in the application: CHECK, UNIQUE, NOT NULL and FOREIGN KEY.
--- ─────────────────────────────────────────────────────────────────────────────
 
--- Keeps `updated_at` honest even for statements that forget to set it.
 CREATE OR REPLACE FUNCTION set_updated_at()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -27,7 +19,7 @@ CREATE TABLE IF NOT EXISTS users (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- E-mail uniqueness is case-insensitive (`Sarah@x.com` == `sarah@x.com`).
+
 CREATE UNIQUE INDEX IF NOT EXISTS users_email_lower_key ON users (lower(email));
 
 -- ── events ───────────────────────────────────────────────────────────────────
@@ -50,9 +42,7 @@ CREATE TABLE IF NOT EXISTS events (
 CREATE INDEX IF NOT EXISTS events_created_at_idx ON events (created_at DESC);
 CREATE INDEX IF NOT EXISTS events_organizer_id_idx ON events (organizer_id);
 
--- ── bookings ─────────────────────────────────────────────────────────────────
--- Cancelled bookings are removed together with their event (ON DELETE CASCADE);
--- an event with *confirmed* bookings is never deleted by the application.
+
 CREATE TABLE IF NOT EXISTS bookings (
     id             INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     event_id       INTEGER        NOT NULL REFERENCES events (id) ON DELETE CASCADE,
