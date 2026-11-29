@@ -1,6 +1,7 @@
 import type { Queryable } from "../../config/db.js";
 import type { CreateEventInput, EventRow, EventWithOrganizerRow } from "./event.types.js";
 
+
 /** Column list shared by every `RETURNING` / `SELECT`, so DTO order is stable. */
 const EVENT_COLUMNS = [
     "id",
