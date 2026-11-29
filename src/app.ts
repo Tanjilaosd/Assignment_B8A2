@@ -4,14 +4,10 @@ import express, { type Express } from "express";
 import globalErrorHandler from "./middleware/globalErrorHandler.js";
 import { authRoutes } from "./modules/auth/auth.routes.js";
 
-/** Base path for the versioned API. */
+
 const API_PREFIX = "/api/v1";
 
-/**
- * Builds the Express application.
- *
- * Order matters: parsers -> feature routes -> 404 -> error handler (last).
- */
+
 export const createApp = (): Express => {
     const app = express();
 

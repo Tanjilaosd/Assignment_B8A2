@@ -3,10 +3,7 @@ import type { ZodType } from "zod";
 
 import { ValidationError } from "../utils/AppError.js";
 
-/**
- * Validates and replaces `req.body` with the parsed (and coerced) value.
- * On failure it forwards a `ValidationError` (400) with field-level details.
- */
+
 export function validateBody<T>(schema: ZodType<T>) {
     return (req: Request, _res: Response, next: NextFunction): void => {
         const result = schema.safeParse(req.body);
