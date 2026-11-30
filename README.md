@@ -59,11 +59,14 @@ src/
 │   ├── validate.middleware.ts   # Zod body/query validation → 400 + field errors
 │   ├── error.middleware.ts      # single error envelope, never leaks internals
 │   └── not-found.middleware.ts  # unmatched route → 404
-├── shared/
-│   ├── errors/app.error.ts      # AppError + 400/401/403/404/409/500 subclasses
-│   └── http/api-response.ts     # success envelope helper
 ├── types/express.d.ts           # `req.user` type augmentation
-├── utils/                       # asyncHandler, logger, id + money helpers
+├── utils/
+│   ├── app.error.ts             # AppError + 400/401/403/404/409/500 subclasses
+│   ├── sendResponse.ts          # sendResponse / sendSuccess / sendCreated envelopes
+│   ├── async.handler.ts         # async route wrapper
+│   ├── id.util.ts               # positive-integer route param parser
+│   ├── money.ts                 # NUMERIC(10,2) rounding + formatting
+│   └── logger.ts                # structured, colorized logger
 └── modules/
     ├── auth/     (routes, controller, service, repository, validation, types)
     ├── event/    (… + mapper)

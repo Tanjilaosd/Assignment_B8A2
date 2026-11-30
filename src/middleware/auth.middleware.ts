@@ -3,7 +3,7 @@ import jwt from "jsonwebtoken";
 
 import { config } from "../config/env.js";
 import type { AuthUser, UserRole } from "../modules/auth/auth.types.js";
-import { ForbiddenError, UnauthorizedError } from "../utils/AppError.js";
+import { ForbiddenError, UnauthorizedError } from "../utils/app.error.js";
 
 /** Reads the raw token from `Authorization: Bearer <token>` (or a bare token). */
 function getToken(header: string | undefined): string {

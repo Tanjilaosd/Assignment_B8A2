@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 
 import sendResponse from "../../utils/sendResponse.js";
-import { authService } from "./auth.services.js";
+import { authService } from "./auth.service.js";
 import type { LoginInput, SignupInput } from "./auth.validation.js";
 
 export const authController = {

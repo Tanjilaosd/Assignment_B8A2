@@ -2,7 +2,7 @@ import type { Request, Response } from "express";
 
 import { getAuthUser } from "../../middleware/auth.middleware.js";
 import sendResponse from "../../utils/sendResponse.js";
-import { eventService } from "./event.services.js";
+import { eventService } from "./event.service.js";
 import type {
     CreateEventPayload,
     ListEventsQuery,
@@ -69,6 +69,7 @@ export const eventController = {
             statusCode: 200,
             success: true,
             message: "Event deleted successfully",
+            data: null,
         });
     },
 };

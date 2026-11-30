@@ -1,4 +1,4 @@
-import { BadRequestError } from "./AppError.js";
+import { BadRequestError } from "./app.error.js";
 
 /**
  * Parses a positive integer route parameter (e.g. `/bookings/:id`).
