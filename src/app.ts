@@ -4,6 +4,7 @@ import express, { type Express } from "express";
 import globalErrorHandler from "./middleware/globalErrorHandler.js";
 import { authRoutes } from "./modules/auth/auth.routes.js";
 import { eventRoutes } from "./modules/event/event.routes.js";
+import { bookingRoutes } from "./modules/booking/booking.routes.js";
 
 
 const API_PREFIX = "/api/v1";
@@ -19,7 +20,7 @@ export const createApp = (): Express => {
 
     app.use(`${API_PREFIX}/auth`, authRoutes);
     app.use(`${API_PREFIX}/events`, eventRoutes);
-    // app.use(`${API_PREFIX}/bookings`, bookingRoutes);
+    app.use(`${API_PREFIX}/bookings`, bookingRoutes);
 
     app.use((_req, res) => {
         res.status(404).json({ success: false, message: "Route not found" });
