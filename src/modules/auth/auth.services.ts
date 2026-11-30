@@ -7,10 +7,7 @@ import { authRepository } from "./auth.repository.js";
 import type { LoginUser, PublicUser, UserRow } from "./auth.types.js";
 import type { LoginInput, SignupInput } from "./auth.validation.js";
 
-/**
- * A hash of a value nobody can log in with, used to keep the login code path's
- * timing identical whether or not the e-mail exists (no user enumeration).
- */
+
 const DUMMY_PASSWORD_HASH = bcrypt.hashSync("eventhive-dummy-password", config.BCRYPT_SALT_ROUNDS);
 
 const isUniqueViolation = (error: unknown, constraint?: string): boolean => {
@@ -62,8 +59,7 @@ export const authService = {
 
             return toPublicUser(user);
         } catch (error) {
-            // The pre-check above can lose a race; the unique index is the source
-            // of truth and still produces a clean 409.
+            
             if (isUniqueViolation(error)) {
                 throw new ConflictError("Email is already registered", { cause: error });
             }
