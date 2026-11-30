@@ -13,7 +13,7 @@ import type {
     CreateBookingInput,
 } from "./booking.types.js";
 
-/** The event has started (or finished); booking and cancellation are closed. */
+
 const hasEventStarted = (eventDate: Date): boolean => eventDate.getTime() <= Date.now();
 
 export const bookingService = {
