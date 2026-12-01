@@ -160,7 +160,7 @@ ships with:
 * every endpoint plus a negative-case folder (`400` / `401` / `403` / `404` / `409`),
 * test scripts that assert the response contract and capture `organizerToken`,
   `attendeeToken`, `eventId` and `bookingId` into collection variables,
-* `baseUrl` pointing at `http://localhost:5000` — change it under the collection's
+* `baseUrl` pointing at `http://localhost:8000` — change it under the collection's
   **Variables** tab if your server runs elsewhere.
 
 Run the folders in order (or use the Collection Runner): **1. Auth → 2. Events →
@@ -173,15 +173,15 @@ on a re-run; both are accepted, and login provides the tokens either way.
 
 ```bash
 # 1. register an organizer
-curl -s -X POST localhost:5000/api/v1/auth/signup -H 'Content-Type: application/json' \
+curl -s -X POST localhost:8000/api/v1/auth/signup -H 'Content-Type: application/json' \
   -d '{"name":"Sarah Connor","email":"sarah@eventhive.com","password":"securePassword123","role":"organizer"}'
 
 # 2. log in
-TOKEN=$(curl -s -X POST localhost:5000/api/v1/auth/login -H 'Content-Type: application/json' \
+TOKEN=$(curl -s -X POST localhost:8000/api/v1/auth/login -H 'Content-Type: application/json' \
   -d '{"email":"sarah@eventhive.com","password":"securePassword123"}' | jq -r .data.token)
 
 # 3. create an event
-curl -s -X POST localhost:5000/api/v1/events -H 'Content-Type: application/json' \
+curl -s -X POST localhost:8000/api/v1/events -H 'Content-Type: application/json' \
   -H "Authorization: Bearer $TOKEN" -d '{
     "title":"TypeScript Advanced Architecture",
     "description":"Deep dive into enterprise TS patterns and modular design.",
@@ -189,7 +189,7 @@ curl -s -X POST localhost:5000/api/v1/events -H 'Content-Type: application/json'
     "total_seats":50,"price":1500.00}'
 
 # 4. browse / search
-curl -s "localhost:5000/api/v1/events?search=typescript"
-curl -s localhost:5000/api/v1/events/1
+Pcurl -s "localhost:8000/api/v1/events?search=typescript"
+curl -s localhost:8000/api/v1/events/1
 ```
 
