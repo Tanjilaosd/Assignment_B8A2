@@ -1,56 +1,107 @@
 # EventHive — Event & Ticket Booking Platform API
 
-A modular, layered backend for community events: role-based event organization, public
-event discovery, and ticket reservations with real seat-count inventory.
+A modular, layered backend for community events: role-based event organization, public event
+discovery, and ticket reservations with real seat-count inventory.
 
 **Stack:** Node.js 22/24 · TypeScript (strict) · Express 5 · PostgreSQL (`pg` Pool, raw
 parameterized SQL) · bcrypt · jsonwebtoken · Zod.
 
 ---
 
+## 🔗 Links
+
+| | |
+| --- | --- |
+| GitHub repository | https://github.com/Tanjilaosd/Assignment_B8A2 |
+| **Live API (deployment)** | `https://YOUR-BACKEND.onrender.com` **<!-- TODO: replace with your Render/Railway URL -->** |
+| **Interview video** | `https://YOUR-VIDEO-LINK` **<!-- TODO: replace with YouTube (unlisted) or Google Drive link -->** |
+
+> ⚠️ **Before submitting:** replace the two `TODO` links above and verify both open in an
+> incognito window. The live URL must end with `/api/v1`.
+
+---
+
+## What it does
+
+* **Accounts** — sign up / log in with a hashed password and a role (`attendee` or `organizer`).
+* **Events** — organizers create, update and delete their own events; anyone can browse and
+  search all events (there is no draft/published state).
+* **Bookings** — any authenticated user can reserve seats; the price is calculated on the
+  server, seats are decremented atomically, and a booking can be cancelled to restore seats.
+* **Rules enforced** — organizers cannot book their own events, seats cannot be oversold,
+  past events cannot be booked or cancelled, and an event with confirmed bookings cannot be
+  deleted.
+
+---
+
 ## Setup
 
-Requires Node.js 22 or 24 and a reachable PostgreSQL database.
+### Requirements
+
+* Node.js **22.x** or **24.x**
+* A reachable PostgreSQL database (local, Neon, Supabase or Aiven)
+
+### Install & run
 
 ```bash
-npm install
-cp .env.example .env      # then edit DATABASE_URL / JWT_SECRET
-npm run dev               # development (tsx watch) -> http://localhost:5000
+pnpm install                 # or: npm install
+cp .env.example .env         # then edit DATABASE_URL / JWT_SECRET
+pnpm dev                     # tsx watch -> http://localhost:<PORT>
+```
 
-npm run build && npm start   # compiled output
-npm run db:init              # optional: create tables without booting the server
+Production build:
+
+```bash
+pnpm build                   # tsc + copies sql/ into dist/
+pnpm start                   # runs dist/server.js
+pnpm db:init                 # optional: create tables without booting the server
 ```
 
 Tables are created automatically on boot — `sql/001_init.sql` is idempotent, so a fresh
-database is ready on the first start.
+database is ready on first start.
+
+### Scripts
+
+| Script | What it does |
+| --- | --- |
+| `pnpm dev` | Start with `tsx --watch` (reads `.env`) |
+| `pnpm build` | Compile TypeScript to `dist/` and copy SQL assets |
+| `pnpm start` | Run the compiled server (`dist/server.js`) |
+| `pnpm typecheck` | `tsc --noEmit` in strict mode |
+| `pnpm db:init` | Apply `sql/001_init.sql` to the configured database |
 
 ### Environment variables
 
-| Variable             | Required | Default       | Notes                                        |
-| -------------------- | -------- | ------------- | -------------------------------------------- |
-| `DATABASE_URL`       | yes      | —             | `postgresql://user:pass@host:5432/eventhive`  |
-| `JWT_SECRET`         | yes      | —             | JWT signing secret                            |
-| `JWT_EXPIRES_IN`     | no       | `7d`          | `jsonwebtoken` duration (`7d`, `12h`, `900`)  |
-| `PORT`               | no       | `5000`        | HTTP port                                     |
-| `BCRYPT_SALT_ROUNDS` | no       | `10`          | constrained to 8–12                           |
-| `NODE_ENV`           | no       | `development` | `development` / `test` / `production`         |
+| Variable | Required | Default | Notes |
+| --- | --- | --- | --- |
+| `DATABASE_URL` | yes | — | `postgresql://user:pass@host:5432/eventhive` |
+| `JWT_SECRET` | yes | — | JWT signing secret |
+| `JWT_EXPIRES_IN` | no | `7d` | `jsonwebtoken` duration (`7d`, `12h`, `900`) |
+| `PORT` | no | `5000` | HTTP port |
+| `BCRYPT_SALT_ROUNDS` | no | `10` | constrained to 8–12 |
+| `NODE_ENV` | no | `development` | `development` / `test` / `production` |
 
-Invalid configuration stops the process with a field-by-field report.
+Copy from [`.env.example`](.env.example). Invalid configuration stops the process with a
+field-by-field report instead of failing later at runtime.
 
 ---
 
 ## Architecture
 
-Feature-based modules, each split into route → controller → service → repository:
+Feature-based modules, each split into **route → controller → service → repository**:
 
 ```
 README.md
 package.json
 tsconfig.json
+.env.example
 sql/001_init.sql                 # canonical schema (constraints + updated_at triggers)
+scripts/
+├── db-init.ts                   # apply the schema without starting the server
+└── copy-assets.mjs              # copy sql/ into dist/ on build
 src/
 ├── app.ts                       # express app: parsers → routes → 404 → error handler
-├── server.ts                    # bootstrap + graceful shutdown
+├── server.ts                    # bootstrap, DB ping, graceful shutdown
 ├── config/
 │   ├── env.ts                   # Zod-validated, immutable configuration
 │   └── db.ts                    # pg Pool, Queryable, withTransaction, schema bootstrap
@@ -63,7 +114,7 @@ src/
 ├── utils/
 │   ├── app.error.ts             # AppError + 400/401/403/404/409/500 subclasses
 │   ├── sendResponse.ts          # sendResponse / sendSuccess / sendCreated envelopes
-│   ├── async.handler.ts         # async route wrapper
+│   ├── async.handler.ts         # async route wrapper (rejections → next(err))
 │   ├── id.util.ts               # positive-integer route param parser
 │   ├── money.ts                 # NUMERIC(10,2) rounding + formatting
 │   └── logger.ts                # structured, colorized logger
@@ -73,123 +124,546 @@ src/
     └── booking/  (… + mapper)
 ```
 
-Boundaries:
+### Layers & boundaries
 
+* **Routes** — wire middleware (`authenticate`, `requireRole`, Zod validation, `asyncHandler`).
 * **Controllers** — HTTP only: read validated input, call the service, write the envelope.
 * **Services** — business rules, ownership checks, transactions.
 * **Repositories** — SQL only. Every statement is parameterized (`$1, $2 …`) and accepts a
   `Queryable` (pool *or* transaction client), so the same function works in both contexts.
+* **Mappers** — explicit row → DTO mapping: stable key order, ISO-8601 timestamps, and
+  `NUMERIC` values rendered as `"1500.00"` strings.
+
+### Error handling
+
+Every handler is wrapped by `asyncHandler`, so a rejected promise reaches the single
+4-parameter error middleware. `AppError` subclasses carry a status code; unexpected errors
+become `500` with a generic message (no stack traces, no SQL details in responses).
 
 ---
 
 ## Database
 
-| Table      | Key constraints                                                                                                          |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `users`    | `email` unique (+ unique on `lower(email)`), `role IN ('attendee','organizer')`, non-empty `name`                         |
-| `events`   | `total_seats > 0`, `0 ≤ available_seats ≤ total_seats`, `price ≥ 0` (`NUMERIC(10,2)`), `organizer_id → users(id)`          |
-| `bookings` | `tickets_booked > 0`, `total_price ≥ 0` (`NUMERIC(10,2)`), `status IN ('confirmed','cancelled')`, FKs `ON DELETE CASCADE` |
+Three tables, all constraints enforced at the database level (not only in application code).
+
+| Table | Columns | Key constraints |
+| --- | --- | --- |
+| `users` | `id`, `name`, `email`, `password`, `role`, `created_at`, `updated_at` | `email` unique (+ unique index on `lower(email)`), `role IN ('attendee','organizer')`, non-empty `name` |
+| `events` | `id`, `title`, `description`, `category`, `date`, `location`, `total_seats`, `available_seats`, `price`, `organizer_id`, `created_at`, `updated_at` | `total_seats > 0`, `0 ≤ available_seats ≤ total_seats`, `price ≥ 0` (`NUMERIC(10,2)`), `organizer_id → users(id)` |
+| `bookings` | `id`, `event_id`, `attendee_id`, `tickets_booked`, `total_price`, `status`, `created_at`, `updated_at` | `tickets_booked > 0`, `total_price ≥ 0` (`NUMERIC(10,2)`), `status IN ('confirmed','cancelled')`, FKs `ON DELETE CASCADE` |
 
 `updated_at` is refreshed by a database trigger on every `UPDATE`, in addition to the
 explicit `NOW()` writes in the queries.
 
 ---
 
-## Endpoints
+## Authentication & authorization
 
-Base path `/api/v1`. Protected endpoints accept `Authorization: Bearer <token>` **or**
-`Authorization: <token>`; missing/invalid/expired tokens → `401`, wrong role → `403`.
+* JWT payload: `{ "id": <user id>, "role": "<role>" }`.
+* Protected endpoints accept **both** header forms:
 
-| #  | Method  | Path                   | Access                            |
-| -- | ------- | ---------------------- | --------------------------------- |
-| 1  | `POST`  | `/auth/signup`         | Public                            |
-| 2  | `POST`  | `/auth/login`          | Public                            |
-| 3  | `POST`  | `/events`              | organizer                         |
-| 4  | `GET`   | `/events?search=`      | Public                            |
-| 5  | `GET`   | `/events/:id`          | Public                            |
-| 6  | `PATCH` | `/events/:id`          | organizer who owns the event      |
-| 7  | `DELETE`| `/events/:id`          | organizer who owns the event      |
-| 8  | `POST`  | `/bookings`            | any authenticated user            |
-| 9  | `GET`   | `/bookings`            | any authenticated user (own only) |
-| 10 | `PATCH` | `/bookings/:id/cancel` | owner of the booking              |
+  ```http
+  Authorization: Bearer <JWT_TOKEN>
+  Authorization: <JWT_TOKEN>
+  ```
 
-### Response envelope
+* Missing, malformed, expired or invalid token → **401**.
+* Valid token but wrong role → **403**.
+* After verification the middleware attaches the decoded payload to `req.user`
+  (`src/types/express.d.ts` augments Express's `Request` so it compiles under `strict`).
+* For `:id` routes the resource is looked up first (**404**), then ownership is checked (**403**).
 
-```jsonc
-// success
-{ "success": true, "message": "…", "data": { } }
-
-// failure
-{ "success": false, "message": "Validation Error",
-  "errors": [{ "field": "tickets_booked", "message": "Must be greater than 0" }] }
-```
-
-`errors` is present for validation failures; business-rule failures carry only a clear
-`message` (e.g. `"Insufficient available seats for this event"`).
-
-### Status codes
-
-`201` created · `200` read/update/delete · `400` validation, sold out, past event, seats
-below sold, delete blocked by confirmed bookings, bad id · `401` auth · `403` role,
-ownership, own-event booking · `404` missing resource · `409` duplicate email, already
-cancelled · `500` unexpected failure (no stack traces, no SQL details).
-
-### Business rules
-
-* **Seat inventory** — `available_seats` starts at `total_seats`. Booking decrements it,
-  cancelling restores it (never above `total_seats`). Both run in a transaction that
-  row-locks the event (`SELECT … FOR UPDATE`), so concurrent requests cannot oversell.
-* **Seat adjustment** — `PATCH /events/:id` with `total_seats` sets
-  `available_seats = total_seats − confirmed tickets sold`; below the sold count → `400`.
-  Without `total_seats` in the body, `available_seats` is untouched.
-* **Price changes** — only affect future bookings; existing `total_price` values stay.
-* **Ownership checks** — the resource is looked up first (`404`), then permission is
-  checked (`403`).
-* **Deleting an event** — blocked (`400`) while confirmed bookings exist; cancelled
-  bookings are removed by the cascade.
-* **Timestamps** — returned as ISO-8601 UTC strings; `price` / `total_price` as decimal
-  strings (`"1500.00"`), matching `NUMERIC(10,2)`.
+| Role | Permissions |
+| --- | --- |
+| `attendee` | register/login · browse & search events · book tickets · view own bookings · cancel own bookings |
+| `organizer` | everything an attendee can do, **except** booking their own events (403) · create / update / delete **their own** events |
 
 ---
 
-## Testing with Postman
+## API reference
 
-Import `postman/EventHive.postman_collection.json` (Postman → Import → File). The collection
-ships with:
+Base path: **`/api/v1`**. All request bodies are JSON with `snake_case` keys.
 
-* every endpoint plus a negative-case folder (`400` / `401` / `403` / `404` / `409`),
-* test scripts that assert the response contract and capture `organizerToken`,
-  `attendeeToken`, `eventId` and `bookingId` into collection variables,
-* `baseUrl` pointing at `http://localhost:8000` — change it under the collection's
-  **Variables** tab if your server runs elsewhere.
+### Conventions
 
-Run the folders in order (or use the Collection Runner): **1. Auth → 2. Events →
-3. Bookings → 4. Error cases → 5. Cleanup**. Signup returns `201` the first time and `409`
-on a re-run; both are accepted, and login provides the tokens either way.
+* **Success envelope**
+
+  ```json
+  { "success": true, "message": "Operation description", "data": {} }
+  ```
+
+* **Error envelope** — `errors[]` is present for validation failures; business-rule failures
+  carry only a clear `message`.
+
+  ```json
+  {
+    "success": false,
+    "message": "Validation Error",
+    "errors": [{ "field": "tickets_booked", "message": "Must be greater than 0" }]
+  }
+  ```
+
+* `date` / `created_at` / `updated_at` are ISO-8601 UTC strings; `price` / `total_price` are
+  decimal strings with 2 places (`"1500.00"`), matching `NUMERIC(10,2)`.
+
+### Endpoint summary
+
+| # | Method | Path | Access |
+| --- | --- | --- | --- |
+| 1 | `POST` | `/auth/signup` | Public |
+| 2 | `POST` | `/auth/login` | Public |
+| 3 | `POST` | `/events` | organizer |
+| 4 | `GET` | `/events?search=` | Public |
+| 5 | `GET` | `/events/:id` | Public |
+| 6 | `PATCH` | `/events/:id` | organizer who owns the event |
+| 7 | `DELETE` | `/events/:id` | organizer who owns the event |
+| 8 | `POST` | `/bookings` | any authenticated user |
+| 9 | `GET` | `/bookings` | any authenticated user (own only) |
+| 10 | `PATCH` | `/bookings/:id/cancel` | owner of the booking |
+
+---
+
+### 1. User Registration
+
+`POST /api/v1/auth/signup` — **Public**
+
+`role` is optional and defaults to `attendee`; only `attendee` and `organizer` are accepted.
+
+```json
+{
+  "name": "Sarah Connor",
+  "email": "sarah@eventhive.com",
+  "password": "securePassword123",
+  "role": "organizer"
+}
+```
+
+**201 Created**
+
+```json
+{
+  "success": true,
+  "message": "User registered successfully",
+  "data": {
+    "id": 1,
+    "name": "Sarah Connor",
+    "email": "sarah@eventhive.com",
+    "role": "organizer",
+    "created_at": "2026-11-15T09:00:00.000Z",
+    "updated_at": "2026-11-15T09:00:00.000Z"
+  }
+}
+```
+
+Errors: `400` validation failure · `409` email already registered.
+
+---
+
+### 2. User Login
+
+`POST /api/v1/auth/login` — **Public**
+
+```json
+{ "email": "sarah@eventhive.com", "password": "securePassword123" }
+```
+
+**200 OK**
+
+```json
+{
+  "success": true,
+  "message": "Login successful",
+  "data": {
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "user": {
+      "id": 1,
+      "name": "Sarah Connor",
+      "email": "sarah@eventhive.com",
+      "role": "organizer"
+    }
+  }
+}
+```
+
+Errors: `400` validation failure · `401` invalid email or password (same message for both).
+
+---
+
+### 3. Create Event
+
+`POST /api/v1/events` — **Protected (organizer only)**
+
+```json
+{
+  "title": "TypeScript Advanced Architecture",
+  "description": "Deep dive into enterprise TS patterns and modular design.",
+  "category": "tech",
+  "date": "2026-12-10T10:00:00.000Z",
+  "location": "Dhaka Tech Hub",
+  "total_seats": 50,
+  "price": 1500.00
+}
+```
+
+`organizer_id` is taken from the JWT — never from the body. `available_seats` is initialized
+to `total_seats`.
+
+**201 Created**
+
+```json
+{
+  "success": true,
+  "message": "Event created successfully",
+  "data": {
+    "id": 1,
+    "title": "TypeScript Advanced Architecture",
+    "description": "Deep dive into enterprise TS patterns and modular design.",
+    "category": "tech",
+    "date": "2026-12-10T10:00:00.000Z",
+    "location": "Dhaka Tech Hub",
+    "total_seats": 50,
+    "available_seats": 50,
+    "price": "1500.00",
+    "organizer_id": 1,
+    "created_at": "2026-11-15T10:30:00.000Z",
+    "updated_at": "2026-11-15T10:30:00.000Z"
+  }
+}
+```
+
+Errors: `400` validation failure · `401` missing/invalid token · `403` caller is not an organizer.
+
+---
+
+### 4. Get All Events (optional search)
+
+`GET /api/v1/events` · `GET /api/v1/events?search=TypeScript` — **Public**
+
+`search` is a case-insensitive partial match (`ILIKE`) on `title` **or** `description`.
+Without `search`, all events are returned ordered by `created_at` descending (newest first).
+An empty result is `200` with `"data": []`.
+
+**200 OK**
+
+```json
+{
+  "success": true,
+  "message": "Events retrieved successfully",
+  "data": [
+    {
+      "id": 1,
+      "title": "TypeScript Advanced Architecture",
+      "description": "Deep dive into enterprise TS patterns and modular design.",
+      "category": "tech",
+      "date": "2026-12-10T10:00:00.000Z",
+      "location": "Dhaka Tech Hub",
+      "total_seats": 50,
+      "available_seats": 50,
+      "price": "1500.00",
+      "organizer_id": 1,
+      "created_at": "2026-11-15T10:30:00.000Z",
+      "updated_at": "2026-11-15T10:30:00.000Z"
+    }
+  ]
+}
+```
+
+---
+
+### 5. Get Single Event by ID
+
+`GET /api/v1/events/:id` — **Public**
+
+**200 OK** — same shape as above plus a nested `organizer` object:
+
+```json
+{
+  "success": true,
+  "message": "Event retrieved successfully",
+  "data": {
+    "id": 1,
+    "title": "TypeScript Advanced Architecture",
+    "description": "Deep dive into enterprise TS patterns and modular design.",
+    "category": "tech",
+    "date": "2026-12-10T10:00:00.000Z",
+    "location": "Dhaka Tech Hub",
+    "total_seats": 50,
+    "available_seats": 50,
+    "price": "1500.00",
+    "organizer_id": 1,
+    "organizer": {
+      "id": 1,
+      "name": "Sarah Connor",
+      "email": "sarah@eventhive.com"
+    },
+    "created_at": "2026-11-15T10:30:00.000Z",
+    "updated_at": "2026-11-15T10:30:00.000Z"
+  }
+}
+```
+
+Errors: `400` invalid id · `404` event not found.
+
+---
+
+### 6. Update Event
+
+`PATCH /api/v1/events/:id` — **Protected (organizer who created the event)**
+
+Updatable fields: `title`, `description`, `category`, `date`, `location`, `total_seats`,
+`price` — **at least one** is required. Only the fields present are changed; the `SET` clause
+is built dynamically and every value stays parameterized.
+
+```json
+{ "title": "TypeScript Masterclass", "total_seats": 60 }
+```
+
+**Seat adjustment:** when `total_seats` is present,
+`available_seats = new_total_seats − confirmed tickets sold`. If the new total is lower than
+the tickets already sold → `400`. Without `total_seats`, `available_seats` stays unchanged.
+Changing `price` affects only future bookings; existing `total_price` values stay.
+
+**200 OK**
+
+```json
+{
+  "success": true,
+  "message": "Event updated successfully",
+  "data": {
+    "id": 1,
+    "title": "TypeScript Masterclass",
+    "description": "Deep dive into enterprise TS patterns and modular design.",
+    "category": "tech",
+    "date": "2026-12-10T10:00:00.000Z",
+    "location": "Dhaka Tech Hub",
+    "total_seats": 60,
+    "available_seats": 60,
+    "price": "1500.00",
+    "organizer_id": 1,
+    "created_at": "2026-11-15T10:30:00.000Z",
+    "updated_at": "2026-11-15T11:00:00.000Z"
+  }
+}
+```
+
+Errors: `400` validation failure / empty body / `total_seats` below tickets sold · `401` ·
+`403` not the owner · `404` event not found.
+
+---
+
+### 7. Delete Event
+
+`DELETE /api/v1/events/:id` — **Protected (organizer who created the event)**
+
+Before deleting, the service checks for bookings with `status = 'confirmed'`. If any exist,
+deletion is refused (`400`) to preserve booking history. Otherwise the event is deleted and
+its remaining **cancelled** bookings are removed by the cascade.
+
+**200 OK**
+
+```json
+{ "success": true, "message": "Event deleted successfully", "data": null }
+```
+
+Errors: `400` event has confirmed bookings · `401` · `403` not the owner · `404` event not found.
+
+---
+
+### 8. Book Event Tickets
+
+`POST /api/v1/bookings` — **Protected (attendee or organizer)**
+
+```json
+{ "event_id": 1, "tickets_booked": 2 }
+```
+
+Rules, in order:
+
+1. Event must exist → `404`.
+2. `event.organizer_id === req.user.id` → `403` (organizers cannot book their own events).
+3. Event date already passed → `400`.
+4. `available_seats >= tickets_booked` → otherwise `400` (Sold Out / Insufficient seats).
+5. `total_price = event.price × tickets_booked`.
+6. `available_seats` is decremented and the booking inserted with `status = 'confirmed'`.
+
+Steps 6–7 run in one transaction that row-locks the event (`SELECT … FOR UPDATE`), so two
+concurrent bookings can never oversell the last seats.
+
+**201 Created**
+
+```json
+{
+  "success": true,
+  "message": "Tickets booked successfully",
+  "data": {
+    "id": 1,
+    "event_id": 1,
+    "attendee_id": 2,
+    "tickets_booked": 2,
+    "total_price": "3000.00",
+    "status": "confirmed",
+    "created_at": "2026-11-15T11:15:00.000Z",
+    "updated_at": "2026-11-15T11:15:00.000Z"
+  }
+}
+```
+
+Errors: `400` validation failure / insufficient seats / event already passed · `401` ·
+`403` organizer booking own event · `404` event not found.
+
+---
+
+### 9. Get User Bookings
+
+`GET /api/v1/bookings` — **Protected (any authenticated user)**
+
+Returns only the bookings of `req.user.id`, newest first, with the event details nested.
+An empty list is `200` with `"data": []`.
+
+**200 OK**
+
+```json
+{
+  "success": true,
+  "message": "Bookings retrieved successfully",
+  "data": [
+    {
+      "id": 1,
+      "event": {
+        "id": 1,
+        "title": "TypeScript Masterclass",
+        "date": "2026-12-10T10:00:00.000Z",
+        "location": "Dhaka Tech Hub"
+      },
+      "tickets_booked": 2,
+      "total_price": "3000.00",
+      "status": "confirmed",
+      "created_at": "2026-11-15T11:15:00.000Z"
+    }
+  ]
+}
+```
+
+Errors: `401` missing/invalid token.
+
+---
+
+### 10. Cancel Booking
+
+`PATCH /api/v1/bookings/:id/cancel` — **Protected (owner of the booking)**
+
+Rules:
+
+1. Booking must exist → `404`.
+2. `booking.attendee_id !== req.user.id` → `403`.
+3. Already `cancelled` → `409`.
+4. Event date already passed → `400`.
+5. Status set to `cancelled` and `tickets_booked` added back to the event's `available_seats`
+   (both inside one transaction).
+
+**200 OK**
+
+```json
+{
+  "success": true,
+  "message": "Booking cancelled successfully",
+  "data": {
+    "id": 1,
+    "event_id": 1,
+    "attendee_id": 2,
+    "tickets_booked": 2,
+    "total_price": "3000.00",
+    "status": "cancelled",
+    "created_at": "2026-11-15T11:15:00.000Z",
+    "updated_at": "2026-11-15T12:00:00.000Z"
+  }
+}
+```
+
+Errors: `400` invalid id / event already passed · `401` · `403` booking belongs to another
+user · `404` booking not found · `409` already cancelled.
+
+---
+
+## Status codes
+
+| Code | Used for |
+| --- | --- |
+| `200` | successful `GET`, `PATCH`, `DELETE` |
+| `201` | successful `POST` that creates a resource |
+| `400` | validation failure, invalid id, sold out / insufficient seats, past event, `total_seats` below sold, deletion blocked by confirmed bookings |
+| `401` | missing, expired or invalid JWT |
+| `403` | wrong role, organizer booking their own event, resource owned by another user |
+| `404` | event / booking / route not found |
+| `409` | duplicate email, cancelling an already cancelled booking |
+| `500` | unexpected server or database failure (generic message, no internals) |
 
 ---
 
 ## Example flow
 
 ```bash
+BASE=http://localhost:8000/api/v1
+
 # 1. register an organizer
-curl -s -X POST localhost:8000/api/v1/auth/signup -H 'Content-Type: application/json' \
+curl -s -X POST "$BASE/auth/signup" -H 'Content-Type: application/json' \
   -d '{"name":"Sarah Connor","email":"sarah@eventhive.com","password":"securePassword123","role":"organizer"}'
 
-# 2. log in
-TOKEN=$(curl -s -X POST localhost:8000/api/v1/auth/login -H 'Content-Type: application/json' \
+# 2. log in and keep the token
+TOKEN=$(curl -s -X POST "$BASE/auth/login" -H 'Content-Type: application/json' \
   -d '{"email":"sarah@eventhive.com","password":"securePassword123"}' | jq -r .data.token)
 
 # 3. create an event
-curl -s -X POST localhost:8000/api/v1/events -H 'Content-Type: application/json' \
+curl -s -X POST "$BASE/events" -H 'Content-Type: application/json' \
   -H "Authorization: Bearer $TOKEN" -d '{
     "title":"TypeScript Advanced Architecture",
     "description":"Deep dive into enterprise TS patterns and modular design.",
     "category":"tech","date":"2027-12-10T10:00:00.000Z","location":"Dhaka Tech Hub",
     "total_seats":50,"price":1500.00}'
 
-# 4. browse / search
-Pcurl -s "localhost:8000/api/v1/events?search=typescript"
-curl -s localhost:8000/api/v1/events/1
+# 4. browse / search / read one
+curl -s "$BASE/events?search=typescript"
+curl -s "$BASE/events/1"
 ```
 
+---
+
+## Deployment (Render + Neon)
+
+1. **Database** — create a PostgreSQL instance on Neon (or Supabase/Aiven) and copy its
+   connection string. Keep `?sslmode=require` when the provider requires TLS.
+2. **Web service** — on Render: *New → Web Service*, connect this repository.
+   * Build command: `pnpm install && pnpm build`
+   * Start command: `pnpm start`
+   * Node version: 22 or 24
+3. **Environment** — set `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `NODE_ENV=production`
+   (Render injects `PORT` automatically; the server reads it).
+4. **Deploy** — the first boot applies `sql/001_init.sql` automatically. Optionally run
+   `pnpm db:init` once from a shell.
+5. **Verify** — `curl https://<your-service>.onrender.com/api/v1/events` should return
+   `{"success":true,"message":"Events retrieved successfully","data":[...]}`.
+6. Paste the service URL (ending in `/api/v1`) into the **Live API** link at the top of this
+   README.
+
+---
+
+## Interview video
+
+`https://YOUR-VIDEO-LINK` **<!-- TODO: YouTube (unlisted) or Google Drive link -->**
+
+Recorded in landscape, covering two of the suggested topics (JWT authentication flow,
+role-based authorization, parameterized queries / SQL injection, connection pooling,
+centralized error handling).
+
+---
+
+## Submission checklist
+
+* [x] All 10 endpoints implemented to spec (paths, methods, headers, bodies, responses)
+* [x] Layered `route → controller → service → repository` structure
+* [x] TypeScript `strict`, Express 5, native `pg` Pool, parameterized SQL only
+* [x] bcrypt (8–12 rounds), jsonwebtoken, Zod validation, centralized `AppError` handling
+* [x] DB-level `CHECK` / `UNIQUE` / `NOT NULL` / FK constraints + `updated_at` triggers
+* [x] `.env.example` and `.gitignore` (no `.env`, `node_modules/` or `dist/` committed)
+* [ ] **Live deployment URL added above**
+* [ ] **Interview video link added above**

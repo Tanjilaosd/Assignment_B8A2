@@ -7,7 +7,7 @@
 
     // Environment Settings
     // See also https://aka.ms/tsconfig/module
-    "module": "esnext",
+    "module": "nodenext",
     "target": "esnext",
   
     // For nodejs:
@@ -39,7 +39,7 @@
     "isolatedModules": true,
     "noUncheckedSideEffectImports": true,
     "moduleDetection": "force",
-    "moduleResolution":"bundler",
+    "moduleResolution": "nodenext",
     "skipLibCheck": true,
   },
   "include": ["src/**/*"],

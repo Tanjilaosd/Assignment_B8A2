@@ -2,8 +2,10 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { Pool, type PoolClient } from "pg";
-import { config } from "./env";
-import { logger } from "../utils/logger";
+import { config } from "./env.js";
+
+import { logger } from "../utils/logger.js";
+
 
 /** Canonical, idempotent schema file, re-applied on every boot. */
 const SCHEMA_PATH = path.join(process.cwd(), "sql", "001_init.sql");
