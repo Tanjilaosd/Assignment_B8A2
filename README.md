@@ -13,13 +13,13 @@ parameterized SQL) · bcrypt · jsonwebtoken · Zod.
 | | |
 | --- | --- |
 | GitHub repository | https://github.com/Tanjilaosd/Assignment_B8A2 |
-| **Live deployment** | https://assignment-b8a2.onrender.com |
-| **Live API base** | https://assignment-b8a2.onrender.com/api/v1 |
+| **Live link** | https://assignment-b8a2.onrender.com |
+| **API base** | `https://assignment-b8a2.onrender.com/api/v1` |
 | **Interview video** | `https://YOUR-VIDEO-LINK` **<!-- TODO: replace with YouTube (unlisted) or Google Drive link -->** |
 
-> ⚠️ **Before submitting:** replace the interview video `TODO` link above and verify both links
-> open in an incognito window. The live API base URL is
-> `https://assignment-b8a2.onrender.com/api/v1`.
+> ⚠️ **Before submitting:** replace the interview video `TODO` link above and verify all links
+> open in an incognito window. Live deployment: `https://assignment-b8a2.onrender.com` ·
+> API base: `https://assignment-b8a2.onrender.com/api/v1`.
 
 ---
 
@@ -644,8 +644,8 @@ curl -s "$BASE/events/1"
    `pnpm db:init` once from a shell.
 5. **Verify** — `curl https://<your-service>.onrender.com/api/v1/events` should return
    `{"success":true,"message":"Events retrieved successfully","data":[...]}`.
-6. Paste the service URL (ending in `/api/v1`) into the **Live API** link at the top of this
-   README.
+6. Paste the service URL (e.g. `https://assignment-b8a2.onrender.com`) into the **Live link** row
+   at the top of this README, with `/api/v1` as the **API base**.
 
 ---
 
