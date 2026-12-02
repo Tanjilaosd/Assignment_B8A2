@@ -13,11 +13,12 @@ parameterized SQL) · bcrypt · jsonwebtoken · Zod.
 | | |
 | --- | --- |
 | GitHub repository | https://github.com/Tanjilaosd/Assignment_B8A2 |
-| **Live API (deployment)** | `https://YOUR-BACKEND.onrender.com` **<!-- TODO: replace with your Render/Railway URL -->** |
+| **Live API (deployment)** | https://assignment-b8a2.onrender.com/api/v1 |
 | **Interview video** | `https://YOUR-VIDEO-LINK` **<!-- TODO: replace with YouTube (unlisted) or Google Drive link -->** |
 
-> ⚠️ **Before submitting:** replace the two `TODO` links above and verify both open in an
-> incognito window. The live URL must end with `/api/v1`.
+> ⚠️ **Before submitting:** replace the interview video `TODO` link above and verify both links
+> open in an incognito window. The live API base URL is
+> `https://assignment-b8a2.onrender.com/api/v1`.
 
 ---
 
@@ -77,7 +78,7 @@ database is ready on first start.
 | `DATABASE_URL` | yes | — | `postgresql://user:pass@host:5432/eventhive` |
 | `JWT_SECRET` | yes | — | JWT signing secret |
 | `JWT_EXPIRES_IN` | no | `7d` | `jsonwebtoken` duration (`7d`, `12h`, `900`) |
-| `PORT` | no | `5000` | HTTP port |
+| `PORT` | no | `8000` | HTTP port |
 | `BCRYPT_SALT_ROUNDS` | no | `10` | constrained to 8–12 |
 | `NODE_ENV` | no | `development` | `development` / `test` / `production` |
 
@@ -665,5 +666,5 @@ centralized error handling).
 * [x] bcrypt (8–12 rounds), jsonwebtoken, Zod validation, centralized `AppError` handling
 * [x] DB-level `CHECK` / `UNIQUE` / `NOT NULL` / FK constraints + `updated_at` triggers
 * [x] `.env.example` and `.gitignore` (no `.env`, `node_modules/` or `dist/` committed)
-* [ ] **Live deployment URL added above**
+* [x] **Live deployment URL added above**
 * [ ] **Interview video link added above**
