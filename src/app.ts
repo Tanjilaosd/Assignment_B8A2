@@ -6,7 +6,7 @@ import { notFoundHandler } from "./middleware/not-found.middleware.js";
 import { authRoutes } from "./modules/auth/auth.routes.js";
 import { eventRoutes } from "./modules/event/event.routes.js";
 import { bookingRoutes } from "./modules/booking/booking.routes.js";
-import { healthRoutes } from "./modules/health/health.routes.js";
+import { healthRoutes, apiIndexRoutes } from "./modules/health/health.routes.js";
 
 
 const API_PREFIX = "/api/v1";
@@ -21,6 +21,7 @@ export const createApp = (): Express => {
     app.use(express.json({ limit: "1mb" }));
 
     app.use("/", healthRoutes);
+    app.use(API_PREFIX, apiIndexRoutes);
 
     app.use(`${API_PREFIX}/auth`, authRoutes);
     app.use(`${API_PREFIX}/events`, eventRoutes);

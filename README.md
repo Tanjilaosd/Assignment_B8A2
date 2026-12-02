@@ -13,7 +13,8 @@ parameterized SQL) · bcrypt · jsonwebtoken · Zod.
 | | |
 | --- | --- |
 | GitHub repository | https://github.com/Tanjilaosd/Assignment_B8A2 |
-| **Live API (deployment)** | https://assignment-b8a2.onrender.com/api/v1 |
+| **Live deployment** | https://assignment-b8a2.onrender.com |
+| **Live API base** | https://assignment-b8a2.onrender.com/api/v1 |
 | **Interview video** | `https://YOUR-VIDEO-LINK` **<!-- TODO: replace with YouTube (unlisted) or Google Drive link -->** |
 
 > ⚠️ **Before submitting:** replace the interview video `TODO` link above and verify both links
