@@ -15,11 +15,12 @@ parameterized SQL) · bcrypt · jsonwebtoken · Zod.
 | GitHub repository | https://github.com/Tanjilaosd/Assignment_B8A2 |
 | **Live link** | https://assignment-b8a2.onrender.com |
 | **API base** | `https://assignment-b8a2.onrender.com/api/v1` |
-| **Interview video** | `https://YOUR-VIDEO-LINK` **<!-- TODO: replace with YouTube (unlisted) or Google Drive link -->** |
+| **Interview video 1** | https://drive.google.com/file/d/1B2gOhWI8eonUeWzqrpYA_VjlwESTX9Hi/view?usp=drive_link |
+| **Interview video 2** | https://drive.google.com/file/d/1yhD7eo9lXPMjCC91r954S7AGoUxbXH8-/view?usp=drive_link |
 
-> ⚠️ **Before submitting:** replace the interview video `TODO` link above and verify all links
-> open in an incognito window. Live deployment: `https://assignment-b8a2.onrender.com` ·
-> API base: `https://assignment-b8a2.onrender.com/api/v1`.
+> ⚠️ **Before submitting:** verify all links open in an incognito window. Live deployment:
+> `https://assignment-b8a2.onrender.com` · API base:
+> `https://assignment-b8a2.onrender.com/api/v1`.
 
 ---
 
@@ -651,7 +652,8 @@ curl -s "$BASE/events/1"
 
 ## Interview video
 
-`https://YOUR-VIDEO-LINK` **<!-- TODO: YouTube (unlisted) or Google Drive link -->**
+1. https://drive.google.com/file/d/1B2gOhWI8eonUeWzqrpYA_VjlwESTX9Hi/view?usp=drive_link
+2. https://drive.google.com/file/d/1yhD7eo9lXPMjCC91r954S7AGoUxbXH8-/view?usp=drive_link
 
 Recorded in landscape, covering two of the suggested topics (JWT authentication flow,
 role-based authorization, parameterized queries / SQL injection, connection pooling,
@@ -668,4 +670,4 @@ centralized error handling).
 * [x] DB-level `CHECK` / `UNIQUE` / `NOT NULL` / FK constraints + `updated_at` triggers
 * [x] `.env.example` and `.gitignore` (no `.env`, `node_modules/` or `dist/` committed)
 * [x] **Live deployment URL added above**
-* [ ] **Interview video link added above**
+* [x] **Interview video links added above**
